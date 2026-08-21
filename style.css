@@ -1,0 +1,103 @@
+<style>
+    /* Full Page Background & Layout */
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background-color: #f4f7fe;
+        text-align: center;
+        margin: 0;
+        padding-top: 50px;
+    }
+
+    /* Outer Card Wrapper */
+    .container {
+        background-color: #ffffff;
+        width: 90%;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Headings */
+    h2 {
+        color: #1a1d20;
+        margin-bottom: 20px;
+    }
+
+    /* 1. Connect MetaMask Button (Orange) */
+    button[onclick="connectWallet()"] {
+        background-color: #f6851b;
+        color: #ffffff;
+        border: none;
+        padding: 12px 22px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button[onclick="connectWallet()"]:hover {
+        background-color: #e2761b;
+    }
+
+    /* 2. Increment Button (Green) */
+    button[onclick="changeCount('inc')"] {
+        background-color: #28a745;
+        color: #ffffff;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-right: 10px;
+        transition: 0.2s;
+    }
+
+    button[onclick="changeCount('inc')"]:hover {
+        background-color: #218838;
+    }
+
+    /* 3. Decrement Button (Red) */
+    button[onclick="changeCount('dec')"] {
+        background-color: #dc3545;
+        color: #ffffff;
+        border: none;
+        padding: 12px 20px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button[onclick="changeCount('dec')"]:hover {
+        background-color: #c82333;
+    }
+
+    /* 4. Refresh Button (Blue) */
+    button[onclick="readCount()"] {
+        background-color: #007bff;
+        color: #ffffff;
+        border: none;
+        padding: 8px 16px;
+        font-size: 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 15px;
+        transition: 0.2s;
+    }
+
+    button[onclick="readCount()"]:hover {
+        background-color: #0056b3;
+    }
+
+    /* Number Display */
+    #countValue {
+        font-size: 65px;
+        color: #007bff;
+        margin: 15px 0;
+    }
+</style>

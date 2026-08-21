@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decentralized On-Chain Counter</title>
+    <!-- Ethers.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+
+    <style>
+        /* Base page styling */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f4f7fe;
+            text-align: center;
+            margin: 0;
+            padding-top: 50px;
+        }
+
+        /* Card Container */
+        .card-container {
+            background-color: #ffffff;
+            width: 90%;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Headings */
+        h2 {
+            color: #1a1d20;
+            margin-bottom: 20px;
+        }
+
+        /* Wallet Connect Button (Orange) */
+        .btn-connect {
+            background-color: #1b40f6;
+            color: #ffffff;
+            border: none;
+            padding: 12px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s ease-in-out;
+        }
+        .btn-connect:hover {
+            background-color: #1b49e2;
+        }
+
+        /* Increment Button (Green) */
+        .btn-inc {
+            background-color: #2848a7;
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: 0.2s ease-in-out;
+        }
+        .btn-inc:hover {
+            background-color: #212d88;
+        }
+
+        /* Decrement Button (Red) */
+        .btn-dec {
+            background-color: #4935dc;
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s ease-in-out;
+        }
+        .btn-dec:hover {
+            background-color: #3623c8;
+        }
+
+        /* Refresh Button (Blue) */
+        .btn-refresh {
+            background-color: #2f00ff;
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.2s ease-in-out;
+        }
+        .btn-refresh:hover {
+            background-color: #0056b3;
+        }
+
+        /* Number Display */
+        #countValue {
+            font-size: 65px;
+            color: #007bff;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card-container">
+        <h2>🔗 Decentralized On-Chain Counter</h2>
+        
+        <button class="btn-connect" onclick="connectWallet()">Connect MetaMask</button>
+        <p id="walletAddress" style="font-weight: bold; color: #555;">Wallet: Not Connected</p>
+        
+        <hr style="width: 80%; margin: 20px auto; border: 0; border-top: 1px solid #eee;">
+
+        <h3>Current Value on Blockchain:</h3>
+        <h1 id="countValue">0</h1>
+
+        <div>
+            <button class="btn-inc" onclick="changeCount('inc')">➕ Increment (+1)</button>
+            <button class="btn-dec" onclick="changeCount('dec')">➖ Decrement (-1)</button>
+        </div>
+        <br>
+        <button class="btn-refresh" onclick="readCount()">🔄 Refresh Value</button>
+    </div>
+
+    <script>
+        let provider, signer;
+        
+        // Remix se milne wala exact address:
+        const contractAddress = "0x7E1a7c9Dec922359fa72681F72050f108eF4d840"; 
+        
+        // Exact ABI according to your Remix Solidity Code
+        const contractABI = [
+            "function count() public view returns (int256)",
+            "function increment() public",
+            "function decrement() public"
+        ];
+
+        async function connectWallet() {
+            if (window.ethereum) {
+                try {
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    await provider.send("eth_requestAccounts", []);
+                    signer = provider.getSigner();
+                    const address = await signer.getAddress();
+                    document.getElementById("walletAddress").innerText = "Wallet: " + address;
+                    readCount();
+                } catch (error) {
+                    alert("Wallet connect karne mein issue aaya: " + error.message);
+                }
+            } else {
+                alert("Please MetaMask Extension install karein!");
+            }
+        }
+
+        async function readCount() {
+            if (!contractAddress || contractAddress === "YOUR_DEPLOYED_CONTRACT_ADDRESS") {
+                return;
+            }
+            try {
+                const tempProvider = provider || new ethers.providers.Web3Provider(window.ethereum);
+                const contract = new ethers.Contract(contractAddress, contractABI, tempProvider);
+                const currentCount = await contract.count();
+                document.getElementById("countValue").innerText = currentCount.toString();
+            } catch (err) {
+                console.error("Read Error:", err);
+            }
+        }
+
+        async function changeCount(type) {
+            if (!signer) {
+                alert("Pehle 'Connect MetaMask' button par click karein!");
+                return;
+            }
+            try {
+                const contract = new ethers.Contract(contractAddress, contractABI, signer);
+                let tx;
+                if (type === 'inc') {
+                    tx = await contract.increment();
+                } else if (type === 'dec') {
+                    tx = await contract.decrement();
+                }
+                alert("Transaction send ho gayi hai! MetaMask window mein Confirm button dabayein.");
+                await tx.wait(); // Block confirm hone tak rukega
+                readCount(); // Updated count screen par dikhaya
+            } catch (err) {
+                console.error("Transaction Error:", err);
+                alert("Error: " + (err.reason || err.message));
+            }
+        }
+    </script>
+</body>
+</html>
